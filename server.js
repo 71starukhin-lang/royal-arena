@@ -1,7 +1,7 @@
 const express=require('express'),app=express(),server=require('http').createServer(app),io=require('socket.io')(server);app.use(express.static('public'));app.use(express.json({limit:'8kb'}));const crypto=require('crypto');
 const {Pool}=require('pg');
 if(!process.env.DATABASE_URL) throw new Error('DATABASE_URL is required');
-const db=new Pool({connectionString:process.env.DATABASE_URL,ssl:{rejectUnauthorized:true},max:3,connectionTimeoutMillis:10000});
+const db=new Pool({connectionString:process.env.DATABASE_URL,ssl:{rejectUnauthorized:true,ca:require('fs').readFileSync('/etc/secrets/prod-ca-2021.crt','utf8')},max:3,connectionTimeoutMillis:10000});
 db.on('error',e=>console.error('Database pool error',e.code||e.name));
 const tokens=new Map();
 app.post('/account',async(req,res)=>{
